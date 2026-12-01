@@ -29,3 +29,4 @@ https://github.com/viniciussilva010/IA-gbc063-
 https://github.com/vitormrocha/Trabalho_IA_GBC
 https://github.com/williancasagrandi/gbckvcache-rl
 https://github.com/YgrMateus/IA-GBC
+https://github.com/Daniel-B-Oliveira/GBC063---IA
