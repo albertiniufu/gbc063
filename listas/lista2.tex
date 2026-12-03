@@ -1,0 +1,184 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage{listas}
+
+\begin{document}
+
+\cabecalholista{Lista de Exercícios 2}{Prof. Marcelo Keese Albertini}
+
+Esta lista cobre a Aula 2: processos de decisão de Markov, avaliação de
+política, iteração de política, iteração de valor e a interpretação do
+operador de Bellman como contração. O MDP de referência aparece no primeiro
+exercício e é reutilizado ao longo da lista.
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Definição de MDP:} Considere $\gS = \{A, B\}$,
+    $\gA = \{0, 1\}$, $\gamma = 0{,}9$ e as transições e recompensas abaixo.
+    \[
+        \begin{array}{c|cc|c}
+            (s,a) & P(A \mid s,a) & P(B \mid s,a) & \rec(s,a) \\
+            \hline
+            (A,0) & 0{,}7 & 0{,}3 & 1 \\
+            (A,1) & 0{,}2 & 0{,}8 & 0 \\
+            (B,0) & 0{,}4 & 0{,}6 & 0 \\
+            (B,1) & 0{,}1 & 0{,}9 & 2
+        \end{array}
+    \]
+    Escreva a tupla completa do MDP, verifique que cada linha de $P$ é uma
+    distribuição e explique por que $R(s,a)$ pode ser usado no lugar de
+    $R(s,a,s')$ sem perda de expressividade.
+
+    \item \textbf{Valor de estado e de ação:} Escreva as definições de
+    $V^{\pol}(s)$ e $Q^{\pol}(s,a)$ e mostre a identidade
+    $V^{\pol}(s) = \sum_{a} \pol(a \mid s)\, Q^{\pol}(s,a)$.
+
+    \item \textbf{MDP mais política é um MRP:} Para o MDP do primeiro item,
+    fixe a política $\pol(0 \mid A) = 0{,}6$, $\pol(1 \mid A) = 0{,}4$,
+    $\pol(0 \mid B) = 0{,}3$ e $\pol(1 \mid B) = 0{,}7$. Calcule
+    $\rec^{\pol}(A)$, $\rec^{\pol}(B)$, $P^{\pol}(A \to A)$,
+    $P^{\pol}(A \to B)$, $P^{\pol}(B \to A)$ e $P^{\pol}(B \to B)$.
+    Verifique que as linhas de $P^{\pol}$ somam $1$.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Avaliação por sistema linear:} Ainda com a política do item
+    anterior, escreva as duas equações de Bellman para $V^{\pol}(A)$ e
+    $V^{\pol}(B)$ e resolva o sistema. Confira o resultado aplicando uma vez o
+    backup de Bellman à própria solução.
+
+    \item \textbf{Avaliação iterativa:} Parta de $V_0(A) = V_0(B) = 0$ e
+    execute duas varreduras do backup de avaliação para a mesma política.
+    Compare $V_2$ com a solução exata e calcule a razão entre os erros
+    sucessivos. O que essa razão tem a ver com $\gamma$?
+
+    \item \textbf{Forma fechada:} Deduza
+    $V^{\pol} = (I - \gamma P^{\pol})^{-1} \rec^{\pol}$ a partir de
+    $V^{\pol} = \rec^{\pol} + \gamma P^{\pol} V^{\pol}$. Escreva a matriz
+    $I - \gamma P^{\pol}$ do exercício anterior e explique por que ela é
+    invertível quando $\gamma < 1$, mesmo que $P^{\pol}$ tenha autovalores
+    iguais a $1$.
+
+    \item \textbf{Avaliação por simulação:} Explique por que a avaliação por
+    Monte Carlo não exige a hipótese de Markov nem o modelo de transição. Em
+    que condições a média dos retornos de vários episódios converge para
+    $V^{\pol}(s)$?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Melhoria gulosa:} Com $V^{\pol}(A)$ e $V^{\pol}(B)$ obtidos
+    na seção anterior, calcule $Q^{\pol}(s,a)$ para os quatro pares $(s,a)$ e
+    determine a política gulosa $\pol'(s) = \argmax_a Q^{\pol}(s,a)$. Ela é
+    igual à política $\pol$? Explique por que $V^{\pol'} \ge V^{\pol}$ mesmo
+    quando $\pol'$ só difere de $\pol$ em uma ação.
+
+    \item \textbf{Uma rodada de melhoria:} Suponha agora que o valor da
+    política atual seja $V(A) = 0$ e $V(B) = 5$. Calcule os quatro valores de
+    $Q$ e a política gulosa. Em quais estados a ação escolhida muda em relação
+    à política do item anterior?
+
+    \item \textbf{Melhoria monotônica:} Prove que
+    $\max_a Q^{\pol}(s,a) \ge V^{\pol}(s)$ para todo $s$. Explique por que
+    esse argumento de um passo, sozinho, não prova
+    $V^{\pol'} \ge V^{\pol}$, e como o telescópio de desigualdades fecha a
+    demonstração.
+
+    \item \textbf{Quantas políticas:} Quantas políticas determinísticas
+    existem em um MDP com $3$ estados e $2$ ações? Por que a iteração de
+    política termina em no máximo esse número de rodadas? Em um MDP de
+    horizonte infinito com $\gamma < 1$, por que uma política ótima
+    determinística é suficiente, mesmo que políticas estocásticas também
+    possam ser avaliadas?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Varreduras de VI:} Para o MDP desta lista, parta de
+    $V_0(A) = V_0(B) = 0$ e aplique o operador
+    $\mathcal{B}V(s) = \max_a [\rec(s,a) + \gamma \sum_{s'} P(s' \mid s,a) V(s')]$
+    duas vezes. Mostre $V_1$ e $V_2$ e extraia a política gulosa em relação a
+    $V_2$.
+
+    \item \textbf{VI e PI lado a lado:} Compare iteração de valor e iteração
+    de política quanto a (i) o que cada algoritmo mantém, (ii) o custo por
+    iteração, (iii) a garantia de monotonia da política e (iv) o número típico
+    de iterações. Em que sentido os dois algoritmos são extremos de uma mesma
+    família?
+
+    \item \textbf{Contração:} Prove que, na norma do supremo,
+    $\lVert \mathcal{B}V - \mathcal{B}V' \rVert_\infty
+    \le \gamma \lVert V - V' \rVert_\infty$. Use o fato de que
+    $\abs{\max_a f(a) - \max_a g(a)} \le \max_a \abs{f(a) - g(a)}$ e mostre
+    onde as probabilidades de transição somam $1$. Conclua que o ponto fixo é
+    único e que a convergência é geométrica.
+
+    \item \textbf{Critério de parada:} Se
+    $\lVert V_{k+1} - V_k \rVert_\infty \le \varepsilon$, mostre que
+    $\lVert V_{k+1} - V^{*} \rVert_\infty \le \gamma\varepsilon/(1-\gamma)$.
+    Calcule essa cota para $\gamma = 0{,}9$ e $\varepsilon = 0{,}01$ e
+    interprete o resultado em termos de perda de valor da política gulosa.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Horizonte finito:} No mesmo MDP, suponha que restam apenas
+    $H = 2$ decisões. Rode a iteração de valor por exatamente duas varreduras
+    e escreva as políticas $\pol_2$ e $\pol_1$, indexadas pelo número de
+    passos restantes. Por que a política ótima de horizonte finito em geral
+    não é estacionária?
+
+    \item \textbf{O rover com tempo contado:} No exemplo do \emph{Mars
+    Rover} (sete estados, $+1$ em $s_1$, $+10$ em $s_7$), descreva a ação
+    ótima em $s_4$ quando restam muitos passos e quando resta um único passo.
+    Explique por que a política ótima precisa ser indexada por $H - t$.
+
+    \item \textbf{Monte Carlo:} No \emph{Mars Rover} estocástico do handout,
+    três episódios de $H = 4$ passos a partir de $s_4$, com $\gamma = 0{,}5$,
+    produziram retornos $1{,}25$, $0$ e $0{,}125$. Calcule a média amostral e
+    compare com o valor exato $V(s_4) \approx 0{,}088$. Por que a precisão
+    melhora apenas com $1/\sqrt{n}$ episódios?
+
+    \item \textbf{Três formas de avaliar:} Preencha uma tabela comparando
+    solução analítica, avaliação iterativa e simulação por Monte Carlo quanto
+    a custo, necessidade do modelo e necessidade da hipótese de Markov. Qual
+    método sobrevive quando o modelo não é conhecido?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\noindent\textit{Exercícios propostos no handout da Aula 2.}
+
+\begin{enumerate}
+    \item \textbf{Uma iteração de avaliação no \emph{Mars Rover}:} Suponha
+    que $a_1$ seja estocástica: $p(s_6 \mid s_6, a_1) = 0{,}5$ e
+    $p(s_7 \mid s_6, a_1) = 0{,}5$ (e analogamente nos demais estados). A
+    recompensa é $+1$ em $s_1$, $+10$ em $s_7$ e $0$ nos demais estados, para
+    toda ação. Seja $\pol(s) = a_1$ para todo $s$, com
+    $V_k = [\,1\;0\;0\;0\;0\;0\;10\,]$, $k = 1$ e $\gamma = 0{,}5$. Calcule
+    $V_{k+1}(s_6)$.
+
+    \item \textbf{Unicidade:} Prove que a iteração de valor converge para uma
+    solução \emph{única} em espaços discretos de estados e ações com
+    $\gamma < 1$.
+
+    \item \textbf{Inicialização:} A inicialização dos valores em VI afeta
+    alguma coisa? O quê, exatamente --- e o que ela \emph{não} afeta?
+
+    \item \textbf{Monotonia da política em VI:} O valor da política extraída
+    de VI a cada rodada é garantidamente monotônico (no problema real de
+    horizonte infinito), como na iteração de política? Compare com a
+    discussão do handout sobre os valores intermediários de VI.
+
+    \item \textbf{Implementação:} Implemente VI e PI para o \emph{Mars
+    Rover} e meça quantas iterações cada um leva com $\gamma = 0{,}5$ e com
+    $\gamma = 0{,}95$. O laboratório interativo da aula permite conferir as
+    respostas.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,234 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage{listas}
+
+\begin{document}
+
+\cabecalholista{Lista de Exercícios 6}{Prof. Marcelo Keese Albertini}
+
+Esta lista cobre a Aula 6: variância do estimador de gradiente de política,
+linha de base, ator--crítico, vantagens de $n$ passos, limites de desempenho
+relativo, divergência KL e o PPO nas variantes com penalidade e com recorte.
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Erro quadrático médio:} Para um estimador com viés $b$ e
+    variância $v$, a média de $m$ amostras tem
+    $\mathrm{EQM} = b^2 + v/m$. Calcule o EQM para $b = 0{,}5$, $v = 4$ e
+    $m = 100$. Compare com um estimador não viesado de variância $9$ e explique
+    por que ``não viesado'' não basta para garantir um passo útil.
+
+    \item \textbf{Quatro fontes de variância:} Liste as quatro fontes de
+    variância do estimador REINFORCE e o remédio associado a cada uma.
+    Indique quais remédios são gratuitos (não introduzem viés) e qual deles
+    troca viés por variância deliberadamente.
+
+    \item \textbf{Passos na direção errada:} Suponha que o gradiente verdadeiro
+    tenha norma $291$ e que o estimador de um lote tenha distribuição
+    aproximadamente normal em torno dele, com desvio padrão $290$. Use
+    $\Phi(-291/290)$ para estimar a fração de lotes cujo passo tem componente
+    negativa na direção do gradiente. O que acontece com essa fração quando o
+    desvio cai para $45$?
+
+    \item \textbf{Deslocamento do retorno:} Em um bandido de duas ações com
+    $\pol = (0{,}5,0{,}5)$, as recompensas são $100$ e $101$. Calcule o
+    gradiente esperado e a variância do estimador de uma amostra sem linha de
+    base. Repita com a linha de base $b = 100{,}5$ e explique por que a
+    variância cai tanto.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Não viés da linha de base:} Demonstre, usando a lei da
+    esperança total, que
+    \[
+        \E_\tau\bigl[\nabla_\theta\log\polth(a_t\mid s_t)\,b(s_t)\bigr] = 0
+    \]
+    para qualquer $b$ que dependa apenas do estado. Identifique o passo em que
+    a hipótese ``$b$ não depende da ação'' é usada.
+
+    \item \textbf{Linha de base de variância mínima:} Deduza a linha de base
+    \[
+        b^{*}(s) = \frac{\E\bigl[\lVert\nabla_\theta\log\polth(a\mid s)\rVert^2\,G_t \mid s_t=s\bigr]}
+                        {\E\bigl[\lVert\nabla_\theta\log\polth(a\mid s)\rVert^2 \mid s_t=s\bigr]}.
+    \]
+    Por que, na prática, essa expressão costuma ser aproximada por
+    $\Vpi(s)$?
+
+    \item \textbf{Exemplo numérico:} Em um único estado com três ações,
+    $\theta = (0,0,0)$ e recompensas $r = (1,2,4)$, calcule o gradiente
+    esperado e a variância do estimador de uma amostra. Repita com a linha de
+    base $b = 7/3$ e compare os resultados.
+
+    \item \textbf{$\Vpi$ como linha de base:} Em que condição a linha de base
+    ótima coincide com $\Vpi(s)$? Explique por que, para a softmax tabular com
+    $\theta = 0$, os pesos do problema de mínimos quadrados são todos iguais.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Vantagem centrada:} Prove que
+    $\E_{a\sim\pol(\cdot\mid s)}[\Adv^{\pol}(s,a)] = 0$. Explique por que esse
+    centramento é importante quando todos os retornos de um lote são positivos.
+
+    \item \textbf{Catálogo de alvos:} Para cada peso do escore abaixo, diga se
+    o estimador é viesado e como se comporta a variância:
+    $\rec(\tau)$, $G_t$, $G_t - b(s_t)$, $G_t - \Vpi(s_t)$,
+    $\Qpi(s_t,a_t) - \Vpi(s_t)$ e
+    $\delta_t = r_t + \gamma V_w(s_{t+1}) - V_w(s_t)$.
+
+    \item \textbf{Viés do erro TD:} Mostre que
+    $\E[\delta_t\mid s_t=s,a_t=a] = \Adv^{\pol}(s,a)$ quando $V_w = \Vpi$.
+    Se o erro do crítico é constante, $V_w(s) - \Vpi(s) = c$ para todo $s$,
+    qual é o viés de $\delta_t$? Interprete o resultado.
+
+    \item \textbf{$n$ passos:} Escreva $\Ahat^{(1)}_t$, $\Ahat^{(n)}_t$ e
+    $\Ahat^{(\infty)}_t$. Mostre que $\Ahat^{(1)}_t$ é o erro TD e explique
+    por que o viés cresce quando $n$ diminui, enquanto a variância cresce
+    quando $n$ aumenta.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Diferença de desempenho:} Prove o lema
+    \[
+        J(\polnovo) - J(\pol) =
+        \frac{1}{1-\gamma}\E_{\substack{s\sim d^{\polnovo}\\ a\sim\polnovo}}
+        \bigl[\Adv^{\pol}(s,a)\bigr],
+    \]
+    usando a forma residual da vantagem e uma soma telescópica. Explique por
+    que toda a dificuldade prática está na distribuição de estados
+    $d^{\polnovo}$.
+
+    \item \textbf{Substituto numérico:} Considere $\pol = (0{,}5,0{,}5)$,
+    $\polnovo = (0{,}7,0{,}3)$ e
+    $\Adv^{\pol} = (1,-1)$. Calcule
+    $L_{\pol}(\polnovo) =
+    \E_{a\sim\pol}\bigl[\frac{\polnovo(a\mid s)}{\pol(a\mid s)}
+    \Adv^{\pol}(s,a)\bigr]$. O valor positivo garante que
+    $J(\polnovo) > J(\pol)$? Justifique.
+
+    \item \textbf{Limite de desempenho relativo:} Enuncie o limite
+    $\abs{J(\polnovo) - J(\pol) - L_{\pol}(\polnovo)}
+    \le C\sqrt{\E_s[\KLd{\polnovo}{\pol}[s]]}$. De que depende $C$? Por que
+    o limite só é útil quando as políticas estão próximas em KL?
+
+    \item \textbf{Informação de Fisher:} Para a política sigmoide
+    $\pol_\theta(a=1) = \sigma(\theta)$, mostre que
+    $F(\theta) = \sigma(\theta)(1-\sigma(\theta))$. Calcule $F(0)$ e $F(4)$ e
+    compare a aproximação de Fisher
+    $\tfrac12\Delta\theta^\top F(\theta)\Delta\theta$ para $\Delta\theta=0{,}5$
+    nos dois pontos.
+
+    \item \textbf{Aproximação do substituto:} Explique por que
+    $L_{\pol}(\polnovo)$ é estimável apenas com trajetórias da política
+    antiga, mas só é confiável enquanto $\polnovo$ permanece próxima de
+    $\pol$. O que acontece se o substituto for maximizado sem restrição?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Recorte numérico:} Com $\epsilon = 0{,}2$ e
+    $\Ahat_t = 2$, calcule
+    $\min(r_t\Ahat_t, \clipop(r_t,1-\epsilon,1+\epsilon)\Ahat_t)$ para
+    $r_t = 0{,}5$, $0{,}9$, $1{,}1$ e $1{,}5$. Repita com
+    $\Ahat_t = -2$. Em quais casos o recorte está ativo e por quê?
+
+    \item \textbf{Duas variantes do PPO:} Compare a penalidade KL adaptativa
+    e o objetivo recortado quanto a (i) o que cada um limita, (ii) a
+    necessidade de calcular a KL, (iii) a garantia de melhoria monotônica e
+    (iv) o número de passos por lote de dados.
+
+    \item \textbf{Perda conjunta:} Escreva a perda do PPO com os três termos
+    (ator, crítico e entropia). Explique o papel de cada termo e por que a
+    razão de probabilidades deve ser calculada em espaço log e com o
+    denominador tratado como constante.
+
+    \item \textbf{Armadilhas de implementação:} Descreva três erros comuns na
+    implementação do PPO (vantagens recalculadas, gradiente no denominador da
+    razão e $K$ grande demais) e o sintoma que cada um produz na curva de
+    aprendizado.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\noindent\textit{Exercícios propostos no handout da Aula 6.}
+
+\begin{enumerate}
+    \item \textbf{A linha de base precisa mesmo ser só do estado?}
+    Considere um bandido de duas ações com $\pol = (p,\,1-p)$ e recompensas
+    $r_1, r_2$. Tome a ``linha de base'' dependente da ação $b(a) = r(a)$,
+    que zera todo o peso do escore.
+    \begin{enumerate}
+        \item Calcule o gradiente esperado do estimador resultante.
+        \item Compare-o com o gradiente verdadeiro. O estimador é viesado?
+        \item Aponte o passo exato da demonstração da linha de base que falha.
+    \end{enumerate}
+
+    \item \textbf{Deslocamento constante das recompensas:} Suponha que todas
+    as recompensas do problema sejam deslocadas por uma constante $c$:
+    $r'(s,a) = r(s,a)+c$, em episódios de comprimento fixo $T$.
+    \begin{enumerate}
+        \item Mostre que o gradiente \emph{esperado} do REINFORCE não muda.
+        \item Mostre que a variância do estimador de uma amostra cresce com
+        $c^2$.
+        \item Explique por que introduzir $b(s) = \E[G_t]$ elimina
+        completamente essa dependência em $c$.
+    \end{enumerate}
+
+    \item \textbf{O erro de TD como estimador da vantagem:} Seja
+    $\delta_t = r_t + \gamma V_w(s_{t+1}) - V_w(s_t)$.
+    \begin{enumerate}
+        \item Mostre que, se $V_w = \Vpi$, então
+        $\E[\delta_t\mid s_t=s,a_t=a] = \Adv^{\pol}(s,a)$.
+        \item Escreva o viés de $\delta_t$ como estimador da vantagem em
+        função do erro $\varepsilon(s) = V_w(s) - \Vpi(s)$.
+        \item Em que condição sobre $\varepsilon$ esse viés se anula mesmo com
+        $V_w \ne \Vpi$?
+    \end{enumerate}
+
+    \item \textbf{O substituto estende o gradiente de política:} Seja
+    $\pol_{\theta'}$ a política nova e $\pol_\theta$ a antiga.
+    \begin{enumerate}
+        \item Mostre que $L_{\pol_\theta}(\pol_\theta) = 0$.
+        \item Mostre que
+        $\nabla_{\theta'}L_{\pol_\theta}(\pol_{\theta'})|_{\theta'=\theta}$
+        é exatamente o gradiente de política da Aula 5.
+        \item Explique por que otimizar $L_{\pol}$ por um único passo pequeno
+        equivale a um passo de gradiente de política comum --- e o que se
+        ganha ao dar vários passos.
+    \end{enumerate}
+
+    \item \textbf{Derivando a tabela do recorte:} Sem consultar a tabela,
+    deduza os seis casos de
+    $\min(r\Ahat, \clipop(r,1-\epsilon,1+\epsilon)\Ahat)$ conforme o sinal de
+    $\Ahat$ e a posição de $r$. Esboce as duas curvas $L^{\mathrm{CLIP}}(r)$ e
+    identifique, em cada uma, onde o gradiente é nulo.
+
+    \item \textbf{Calibrando o passo pela KL:} Para a política sigmoide
+    $\pol_\theta(a=1) = \sigma(\theta)$:
+    \begin{enumerate}
+        \item Calcule numericamente o maior $\Delta\theta > 0$ tal que
+        $\KLd{\pol_{\theta+\Delta\theta}}{\pol_\theta} \le 0{,}01$, para
+        $\theta = 0$ e para $\theta = 4$.
+        \item Compare os dois valores. Qual seria o efeito de usar um passo
+        constante calibrado em $\theta = 0$ quando a política já chegou a
+        $\theta = 4$?
+        \item Verifique a aproximação de Fisher comparando o resultado exato
+        com $\Delta\theta \approx \sqrt{2\cdot 0{,}01/F(\theta)}$, onde
+        $F(\theta) = \sigma(\theta)(1-\sigma(\theta))$.
+    \end{enumerate}
+
+    \item \textbf{Implementação:} Na implementação de PPO da lista, produza
+    gráficos, ao longo do treinamento, de: (i) a KL empírica entre
+    $\pol_\theta$ e $\pol_{\theta_k}$ ao fim de cada iteração; (ii) a fração de
+    amostras em que o recorte foi ativado; (iii) o retorno médio. Rode com
+    $K \in \{1,4,20\}$ épocas e relacione o que se vê em (i) e (ii) com o que
+    acontece em (iii).
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,214 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage{listas}
+
+\begin{document}
+
+\cabecalholista{Lista de Exercícios 4}{Prof. Marcelo Keese Albertini}
+
+Esta lista cobre a Aula 4: melhoria de política generalizada, exploração,
+controle Monte Carlo e GLIE, SARSA, Q-learning, viés de maximização,
+aproximação de função valor e Deep Q-Learning.
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Por que $Q$ e não $V$:} Escreva a expressão da melhoria
+    gulosa em termos de $V$ e em termos de $Q$. Diga exatamente que
+    quantidades do modelo são necessárias em cada caso e explique por que a
+    versão com $Q$ é a única viável quando o modelo não é conhecido.
+
+    \item \textbf{Travar na exploração:} Considere um bandido de duas ações
+    com recompensas médias verdadeiras $1$ e $0$. Suponha que a primeira
+    amostra da ação boa valha $-1$ por azar e que a ação ruim ainda não tenha
+    sido testada. Com $Q$ inicial zero, $\alpha = 1$ e política gulosa pura,
+    mostre que a ação boa pode nunca mais ser escolhida. Qual é o papel da
+    exploração para quebrar esse ciclo?
+
+    \item \textbf{Probabilidades $\epsilon$-gulosas:} Para $\abs{\gA} = 4$ e
+    $\epsilon = 0{,}2$, calcule a probabilidade de escolher a ação gulosa e a
+    de escolher cada ação não gulosa. Repita para $\abs{\gA} = 2$ e
+    $\epsilon = 1/3$. Explique por que a probabilidade da ação gulosa não é
+    simplesmente $1-\epsilon$.
+
+    \item \textbf{Política estocástica qualquer:} Explique onde a
+    demonstração da melhoria monotônica $\epsilon$-gulosa usa a hipótese de
+    que a política é $\epsilon$-gulosa. Dê um exemplo de política estocástica
+    que não é $\epsilon$-gulosa e para a qual a garantia de melhoria pode
+    falhar.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Controle MC:} Considere a trajetória
+    \[
+        (s_1, a_1, 0,\; s_2, a_2, 1,\; s_1, a_1, 0,\; \text{fim}),
+    \]
+    com $\gamma = 0{,}9$, $Q_0(s,a) = 0$ para todos os pares e atualização
+    pela média de primeira visita. Calcule $Q(s_1,a_1)$ e $Q(s_2,a_2)$ ao
+    final do episódio.
+
+    \item \textbf{Condição GLIE:} Enuncie as duas condições de GLIE.
+    Verifique se as sequências $\epsilon_i = 1/i$ e $\epsilon_i = 1/i^2$
+    satisfazem cada condição. Por que as duas condições parecem se contradizer
+    e como a segunda resolve o conflito?
+
+    \item \textbf{On-policy e off-policy:} Classifique MC-controle, SARSA,
+    Q-learning e DQN como on-policy ou off-policy. Dê um exemplo de aplicação
+    em que aprender de dados gerados por outra política é essencial e
+    explique o que seria perdido com um método estritamente on-policy.
+
+    \item \textbf{Convergência do controle MC:} Quais hipóteses garantem que o
+    controle Monte Carlo com GLIE converge para $Q^{*}$? Explique o papel de
+    cada uma e o que acontece se o fator de exploração parar de decrescer.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{SARSA e Q-learning em um passo:} No \emph{Mars Rover},
+    suponha $\alpha = 0{,}2$, $\gamma = 1$, $Q(s_6,a_1) = 0$,
+    $Q(s_7,a_1) = 8$ e $Q(s_7,a_2) = 4$. O agente está em $s_6$, toma $a_1$,
+    recebe $r = 0$, vai para $s_7$ e lá toma $a_2$. Calcule a atualização de
+    SARSA e a de Q-learning para $Q(s_6,a_1)$.
+
+    \item \textbf{O alvo do SARSA nunca supera o do Q-learning:} Para um mesmo
+    par $(s,a)$ e um mesmo conjunto de estimativas $Q$, prove que
+    $r + \gamma Q(s',a') \le r + \gamma \max_{a'} Q(s',a')$. Em que condição
+    vale a igualdade? O que isso implica para o comportamento do SARSA perto
+    de um penhasco?
+
+    \item \textbf{\emph{Cliff walking}:} Explique por que o Q-learning aprende
+    a rota ótima rente ao penhasco, enquanto o SARSA aprende a rota segura por
+    cima. Qual dos dois tem melhor recompensa média \emph{durante} o
+    aprendizado com $\epsilon$-guloso? Quando a rota do Q-learning seria a
+    escolha certa?
+
+    \item \textbf{Condições de convergência:} Enuncie as condições de GLIE e
+    Robbins--Monro para o Q-learning tabular. Explique por que o Q-learning
+    pode convergir off-policy, enquanto o SARSA, na forma vista, é on-policy.
+    O que acontece com essas garantias quando a tabela é substituída por uma
+    rede neural?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Viés de maximização:} Seja $s'$ com duas ações de valores
+    verdadeiros $Q(s',a_1) = Q(s',a_2) = 0$. As estimativas
+    $\Qhat_1$ e $\Qhat_2$ são independentes e têm média zero. Use a
+    convexidade do máximo (Jensen) para mostrar que
+    $\E[\max\{\Qhat_1,\Qhat_2\}] \ge 0$. Explique por que esse viés não
+    desaparece com mais amostras e por que ele piora com $\abs{\gA}$.
+
+    \item \textbf{Double Q-learning:} Descreva como o Double Q-learning
+    desacopla a seleção da ação e a avaliação do seu valor. Escreva a forma do
+    alvo e explique por que ele reduz o viés de maximização sem introduzir
+    viés de importância.
+
+    \item \textbf{Aproximação linear:} Considere o aproximador
+    $\Qhat(s,a;\wv) = \wv^{\top}\xv(s,a)$ com atributos
+    $\xv(s,a) = [1,\; s,\; a]$ e pesos
+    $\wv = [0{,}5;\ -0{,}2;\ 0{,}1]$, $s = 2$, $a = 1$, $r = 1$,
+    $s' = 3$, $\gamma = 0{,}9$ e $\alpha = 0{,}1$. Calcule
+    $\Qhat(s,a;\wv)$, o alvo do Q-learning e o novo vetor $\wv$ após um passo.
+    O que o novo peso da coordenada $s$ faz com os valores de estados
+    vizinhos?
+
+    \item \textbf{Tríade mortal e DQN:} Liste os três elementos da tríade
+    mortal e explique por que cada par isolado é seguro, mas os três juntos
+    podem divergir. Como o \emph{replay} e a rede alvo do DQN atacam
+    problemas diferentes do treinamento?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Repetição de experiência:} Explique os três benefícios do
+    \emph{buffer}: descorrelação das amostras, reaproveitamento de dados e
+    estabilização da distribuição de treino. Descreva um experimento que
+    separe empiricamente a contribuição da descorrelação da contribuição do
+    reaproveitamento.
+
+    \item \textbf{Rede alvo:} Por que o alvo
+    $r + \gamma \max_{a'} \Qhat(s',a';\wv)$ muda a cada atualização e por que
+    isso se parece com perseguir a própria cauda? O que muda com a rede alvo
+    $\wtar$ e o que acontece nos casos extremos $C = 1$ e $C \to \infty$?
+
+    \item \textbf{Perda do DQN:} Escreva a perda de um \emph{minibatch} do
+    DQN e indique explicitamente qual parte é tratada como constante
+    (semigradiente). Como o Double DQN altera o alvo? Qual é o efeito de
+    remover o \emph{stop-gradient} do alvo?
+
+    \item \textbf{Atari:} Por que o DQN empilha os quatro últimos quadros como
+    estado? Por que recorta a recompensa em $[-1,1]$? Por que uma única rede
+    com uma saída por ação é mais eficiente do que uma rede por ação?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\noindent\textit{Exercícios propostos no handout da Aula 4.}
+
+\begin{enumerate}
+    \item \textbf{MC-controle no \emph{Mars Rover}:} Sete estados, duas ações,
+    $\gamma = 1$, com $\rec(\cdot, a_1) = [\,1\;0\;0\;0\;0\;0\;10\,]$ e
+    $\rec(\cdot, a_2) = [\,0\;0\;0\;0\;0\;0\;5\,]$. Comece com $Q(s,a) = 0$
+    para todo par, $\pol(s) = a_1$ para todo $s$ e $\epsilon = 0{,}5$.
+    Amostrou-se a trajetória
+    \[
+        \tau = (s_3, a_1, 0,\; s_2, a_2, 0,\; s_3, a_1, 0,\; s_2, a_2, 0,\;
+        s_1, a_1, 1,\; \bot).
+    \]
+    (a) Calcule a estimativa MC de primeira visita de $Q$ para cada par.
+    (b) Qual passa a ser a política gulosa? (c) Com $\epsilon = 1/3$, qual a
+    probabilidade de escolher $a_1$ em $s_1$?
+
+    \item \textbf{Exemplo A--B com desconto:} Refaça o cálculo de $V(A)$ e
+    $V(B)$ do exemplo A--B com $\gamma = 0{,}9$, para MC em lote e para TD(0)
+    em lote. As duas respostas continuam diferindo? Em quanto? O que acontece
+    com a diferença quando $\gamma \to 0$?
+
+    \item \textbf{Os pesos da prova:} Na demonstração da melhoria monotônica
+    $\epsilon$-gulosa, verifique explicitamente que os pesos
+    \[
+        w_a = \frac{\pol_i(a\mid s) - \epsilon/\abs{\gA}}{1-\epsilon}
+    \]
+    são não negativos e somam $1$. Onde exatamente a demonstração usa a
+    hipótese de que $\pol_i$ é $\epsilon$-gulosa, e não uma política
+    estocástica qualquer?
+
+    \item \textbf{SARSA e Q-learning coincidem?} (a) Mostre que, se
+    $\epsilon = 0$ em todos os instantes, a atualização de SARSA coincide com
+    a de Q-learning, qualquer que seja a inicialização de $Q$. (b) Por que
+    isso não é um bom argumento para usar $\epsilon = 0$? (c) Ambos podem
+    alterar a política após cada passo. Verdadeiro ou falso, e por quê?
+
+    \item \textbf{Tabular é linear:} Escreva explicitamente os atributos
+    \emph{one-hot} $\xv(s,a)$ e mostre, passo a passo, que
+    $\Delta\wv = \alpha(\text{alvo} - \wv^{\top}\xv)\xv$ reproduz a atualização
+    tabular do Q-learning. Em seguida, explique por que a mesma conta \emph{não}
+    vale para atributos com sobreposição entre estados.
+
+    \item \textbf{Viés de maximização:} Considere um estado $s'$ com duas ações
+    cujos valores verdadeiros são ambos $Q(s',a_1) = Q(s',a_2) = 0$, mas cujas
+    estimativas são independentes com distribuição $\mathcal{N}(0,1)$.
+    (a) Calcule $\E[\max\{\Qhat_1,\Qhat_2\}]$. (b) Compare com
+    $\max\{\E[\Qhat_1], \E[\Qhat_2]\}$. (c) Como o Double Q-learning reduz
+    esse viés? (d) O que acontece com o viés quando $\abs{\gA}$ cresce?
+
+    \item \textbf{Replay e off-policy:} (a) Explique por que o \emph{replay} é
+    compatível com o Q-learning mas não com o SARSA, sem correção. (b) Que
+    correção seria necessária para usar um \emph{buffer} com SARSA? (c) Um
+    \emph{buffer} muito grande pode prejudicar o aprendizado. Em que situação,
+    e por quê?
+
+    \item \textbf{\emph{Cliff walking} na prática:} Implemente SARSA e
+    Q-learning no ambiente \emph{cliff walking} descrito no handout, com
+    $\alpha = 0{,}5$, $\gamma = 1$ e $\epsilon = 0{,}1$, por 500 episódios.
+    (a) Registre o retorno médio por episódio de cada um. (b) Desenhe as
+    políticas gulosas finais. (c) Repita com $\epsilon = 0{,}01$ e explique a
+    mudança. (d) Qual dos dois você colocaria num sistema real que aprende em
+    produção, e sob que condição mudaria de ideia?
+\end{enumerate}
+
+\end{document}

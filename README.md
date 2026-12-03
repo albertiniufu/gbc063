@@ -24,6 +24,18 @@ Materiais da disciplina **GBC063 — Inteligência Artificial** (UFU/FACOM): sli
 | 6 — Gradientes de política II: variância, confiança e PPO | [PDF](aula06/aula06.pdf) | [PDF](aula06/handout-aula06.pdf) | — | [A2C](atividades/3_a2c.ipynb) | — |
 | 7 — PPO e GAE | [PDF](aula07/aula07.pdf) · [HTML](https://albertiniufu.github.io/gbc063/aula07/aula07-ppo.html) | [PDF](aula07/handout-aula07.pdf) | — | [PPO](atividades/4_ppo.ipynb) | — |
 
+## Listas de exercícios
+
+| Lista | Aula | PDF |
+|-------|------|-----|
+| 1 | Introdução à Aprendizagem por Reforço | [PDF](https://albertiniufu.github.io/gbc063/listas/lista1.pdf) |
+| 2 | Decisões com modelo do mundo | [PDF](https://albertiniufu.github.io/gbc063/listas/lista2.pdf) |
+| 3 | Avaliação de política sem modelo | [PDF](https://albertiniufu.github.io/gbc063/listas/lista3.pdf) |
+| 4 | Controle sem modelo e aproximação de função valor | [PDF](https://albertiniufu.github.io/gbc063/listas/lista4.pdf) |
+| 5 | Gradientes de política I | [PDF](https://albertiniufu.github.io/gbc063/listas/lista5.pdf) |
+| 6 | Gradientes de política II: variância, confiança e PPO | [PDF](https://albertiniufu.github.io/gbc063/listas/lista6.pdf) |
+| 7 | PPO e GAE | [PDF](https://albertiniufu.github.io/gbc063/listas/lista7.pdf) |
+
 ## Conteúdo extra
 
 As aulas 1–7 são o conteúdo programático atual da disciplina. O material das aulas 8–14 foi mantido em `conteudo_extra/` como referência, fora do conteúdo atual.

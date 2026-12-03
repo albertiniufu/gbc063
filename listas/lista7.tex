@@ -1,0 +1,241 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage{listas}
+
+\begin{document}
+
+\cabecalholista{Lista de Exercícios 7}{Prof. Marcelo Keese Albertini}
+
+Esta lista cobre a Aula 7: amostragem por importância em trajetórias, a
+identidade de Kakade--Langford, o objetivo substituto, o PPO com recorte, a
+derivação do GAE, a varredura reversa e a garantia de melhoria monotônica.
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Produto de razões:} Suponha que a razão de probabilidades
+    entre a política nova e a antiga esteja em $[0{,}98;\ 1{,}02]$ em cada
+    passo. Escreva o intervalo do peso de importância para uma trajetória de
+    $50$ passos e calcule os extremos numericamente. Compare com o peso de um
+    único passo e explique por que o produto é o problema.
+
+    \item \textbf{Variância da amostragem por importância:} Para estimar
+    $\E_{x\sim P}[f(x)]$ com amostras de $Q$, escreva o estimador e sua
+    variância. Explique em que situação o fator $P(x)/Q(x)$ faz a variância
+    explodir, mesmo com o estimador não viesado.
+
+    \item \textbf{Por que o substituto não explode:} Compare o peso de
+    importância de uma trajetória inteira com a razão de um único passo usada
+    em $L_{\pol}(\polnovo)$. Por que a razão por passo permanece controlada
+    quando as políticas estão próximas em KL, enquanto o produto de $T$ razões
+    não permanece?
+
+    \item \textbf{Kakade--Langford:} Enuncie a identidade
+    \[
+        J(\polnovo) - J(\pol) = \frac{1}{1-\gamma}
+        \E_{\substack{s\sim d^{\polnovo}\\ a\sim\polnovo}}
+        \bigl[\Advpi(s,a)\bigr].
+    \]
+    Qual termo é inestimável com os dados da política antiga e por quê? Como
+    o objetivo substituto contorna esse termo, e qual é o preço da troca?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Razão e recorte:} Uma ação tinha probabilidade $0{,}4$ na
+    política antiga e passou a $0{,}6$ na política nova. Com
+    $\epsilon = 0{,}2$, calcule $r_t(\theta)$ e o valor recortado
+    $\clipop(r_t,1-\epsilon,1+\epsilon)$. Calcule o termo
+    $\min(r_t\Ahat_t,\clipop(r_t,1-\epsilon,1+\epsilon)\Ahat_t)$ para
+    $\Ahat_t = 1$ e para $\Ahat_t = -1$. Repita com $r_t = 0{,}7$.
+
+    \item \textbf{Os dois ramos:} Mostre que, para $\Ahat_t > 0$,
+    \[
+        \min\bigl(r_t\Ahat_t,\clipop(r_t,1-\epsilon,1+\epsilon)\Ahat_t\bigr)
+        = \Ahat_t\min(r_t,1+\epsilon),
+    \]
+    e que, para $\Ahat_t < 0$,
+    \[
+        \min\bigl(r_t\Ahat_t,\clipop(r_t,1-\epsilon,1+\epsilon)\Ahat_t\bigr)
+        = \Ahat_t\max(r_t,1-\epsilon).
+    \]
+    Em cada caso, diga onde o gradiente em relação a $\theta$ é nulo.
+
+    \item \textbf{Assimetria do recorte:} Explique por que o recorte satura a
+    subida para $\Ahat_t>0$, mas deixa o objetivo decrescer sem limite para
+    $\Ahat_t<0$. O que se perderia se os dois lados fossem achatados? Por que
+    o $\min$ torna o objetivo um limitante inferior do substituto?
+
+    \item \textbf{Implementação do PPO:} Explique por que a razão deve ser
+    calculada como diferença de log-probabilidades, por que o denominador
+    precisa ser tratado como constante e por que as vantagens devem ser
+    normalizadas por lote. Que sintoma aparece se o gradiente for derivado
+    também no denominador?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Erros TD e horizontes:} Considere um episódio de quatro
+    passos com $\gamma = 0{,}9$, recompensas $r = (0,0,0,10)$ e valores
+    $\Vhat(s_0) = 4$, $\Vhat(s_1) = 6$, $\Vhat(s_2) = 8$,
+    $\Vhat(s_3) = 9$ e $\Vhat(s_4) = 0$ no estado terminal. Calcule
+    $\delta^V_0, \delta^V_1, \delta^V_2, \delta^V_3$ e os estimadores
+    $\Ahat^{(1)}_0$, $\Ahat^{(2)}_0$, $\Ahat^{(3)}_0$ e
+    $\Ahat^{(4)}_0$. Verifique que $\Ahat^{(4)}_0 = G_0 - \Vhat(s_0)$.
+
+    \item \textbf{Derivação do GAE:} Partindo da média exponencialmente
+    ponderada
+    \[
+        \Ahat^{\mathrm{GAE}}_t =
+        (1-\lambda)\bigl(\Ahat^{(1)}_t + \lambda\Ahat^{(2)}_t
+        + \lambda^2\Ahat^{(3)}_t + \cdots\bigr),
+    \]
+    derive a forma fechada
+    $\Ahat_t = \sum_{l\ge0}(\gamma\lambda)^l\delta^V_{t+l}$. Mostre onde a
+    soma geométrica é usada e por que o expoente é $(\gamma\lambda)^l$, com
+    os dois fatores.
+
+    \item \textbf{Os extremos de $\lambda$:} Para $\lambda = 0$ e
+    $\lambda = 1$, diga a que estimador o GAE equivale, qual é o viés e qual
+    é a variância. Explique com cuidado por que, com $\lambda = 1$, o
+    \emph{gradiente} é não viesado para qualquer $V$, mesmo que o estimador
+    pontual da vantagem não seja.
+
+    \item \textbf{Varredura reversa:} Escreva a recursão
+    $\Ahat_t = \delta_t + \gamma\lambda(1-\mathrm{fim}_t)\Ahat_{t+1}$ e
+    explique o papel do indicador $\mathrm{fim}_t$. Com
+    $\gamma\lambda = 0{,}94$, estime a meia-vida do peso e o horizonte $T$
+    necessário para que $(\gamma\lambda)^T < 0{,}01$. O que acontece se o
+    indicador for omitido?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Minorante:} Parta da desigualdade
+    \[
+        J(\polnovo) - J(\pol) \ge \Lsub{\pol}(\polnovo)
+        - C\sqrt{\E_{s\sim d^{\pol}}\bigl[\KLd{\polnovo}{\pol}[s]\bigr]}.
+    \]
+    Mostre que $\pol = \polnovo$ é um ponto viável com objetivo zero e conclua
+    que maximizar o lado direito garante
+    $J(\pol_{k+1}) \ge J(\pol_k)$.
+
+    \item \textbf{Por que não se usa literalmente:} Para
+    $\gamma = 0{,}99$, estime a ordem de grandeza de
+    $C = \gamma\max_s\abs{\E_{a\sim\polnovo}[\Advpi(s,a)]}/(1-\gamma)^2$.
+    Por que a penalidade domina o substituto e o passo ótimo fica minúsculo?
+    Compare com o que TRPO e PPO fazem.
+
+    \item \textbf{Classe parametrizada:} A garantia de melhoria sobrevive se
+    $\polnovo$ for restrita a uma classe $\Pi_\theta$? O que precisa ser
+    verdade sobre $\pol_k$? Dê um exemplo em que a garantia é vazia porque a
+    política atual não pertence à classe.
+
+    \item \textbf{Teoria, TRPO e PPO:} Preencha uma tabela comparando as três
+    abordagens quanto a (i) o que fazem com a KL, (ii) o custo computacional
+    por iteração e (iii) a garantia formal que preservam. Qual é a lição
+    metodológica comum?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Perda do PPO:} Escreva a perda conjunta com o objetivo
+    recortado, o erro quadrático do crítico e o bônus de entropia. Explique o
+    papel de cada termo e indique quais quantidades devem ser congeladas
+    durante as épocas internas.
+
+    \item \textbf{GAE vetorizado:} Escreva em pseudocódigo (ou PyTorch) a
+    varredura reversa que calcula $\delta_t$ e $\Ahat_t$ para um lote de
+    trajetórias. Indique onde entram a máscara de término, o fator
+    $\gamma\lambda$ e o alvo do crítico $\hat R_t = \Ahat_t + \Vhat(s_t)$.
+
+    \item \textbf{Hiperparâmetros:} Discuta a interação entre $\epsilon$, o
+    número de épocas $K$, o tamanho do lote e a taxa de aprendizado. Aumentar
+    $K$ e diminuir $\epsilon$ têm o mesmo efeito sobre a KL final? O que
+    distingue os dois ajustes?
+
+    \item \textbf{Diagnóstico:} Ao longo do treinamento, monitore a KL
+    empírica, a fração de amostras recortadas e o retorno médio. O que indica
+    cada sinal? Que ação tomar se a KL disparar? E se a fração recortada
+    crescer sem parar?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\noindent\textit{Exercícios propostos no handout da Aula 7.}
+
+\begin{enumerate}
+    \item \textbf{O produto que explode:} Suponha
+    $\polth(a_t\mid s_t)/\pol_{\thv'}(a_t\mid s_t) \in [1-\eta,1+\eta]$ para
+    todo $t$, com $\eta = 0{,}02$.
+    \begin{enumerate}
+        \item Escreva o intervalo em que vive o peso de importância de uma
+        trajetória de $t+1 = 100$ passos.
+        \item Calcule numericamente os extremos. Compare com $\eta = 0{,}05$ e
+        $t+1 = 500$.
+        \item Explique por que o \emph{viés} do estimador continua zero
+        enquanto isso.
+    \end{enumerate}
+
+    \item \textbf{Os dois ramos do recorte:} Escreva $L^{\mathrm{CLIP}}$ como
+    função explícita de $r$ em cada caso, sem o $\min$:
+    \begin{enumerate}
+        \item Mostre que, para $\Adv > 0$,
+        $L^{\mathrm{CLIP}}(r) = \Adv\cdot\min(r,1+\epsilon)$.
+        \item Mostre que, para $\Adv < 0$,
+        $L^{\mathrm{CLIP}}(r) = \Adv\cdot\max(r,1-\epsilon)$.
+        \item Conclua que, em ambos os casos,
+        $L^{\mathrm{CLIP}}(r) \le r\Adv$, isto é, o objetivo recortado é um
+        limitante inferior do substituto.
+    \end{enumerate}
+
+    \item \textbf{GAE em um episódio curto:} Um episódio de três passos, com
+    $\gamma = 0{,}9$:
+    \[
+        \begin{array}{c|ccc}
+            t & 0 & 1 & 2 \\ \hline
+            r_t & 0 & 0 & 10 \\
+            \Vhat(s_t) & 4 & 6 & 8
+        \end{array}
+        \qquad \Vhat(s_3) = 0 \ \ (\text{estado terminal}).
+    \]
+    \begin{enumerate}
+        \item Calcule $\delta^V_0, \delta^V_1, \delta^V_2$.
+        \item Calcule $\Ahat_0$ para $\lambda = 0$, $\lambda = 0{,}5$ e
+        $\lambda = 1$.
+        \item Verifique que, com $\lambda = 1$,
+        $\Ahat_0 = G_0 - \Vhat(s_0)$.
+    \end{enumerate}
+
+    \item \textbf{Onde a demonstração usa a hipótese:} Na demonstração de
+    melhoria monotônica, o passo 2 afirma
+    $\E_{a\sim\pol}[\Advpi(s,a)] = 0$.
+    \begin{enumerate}
+        \item Demonstre essa identidade a partir de
+        $\Advpi(s,a) = \Qpi(s,a) - \Vpi(s)$.
+        \item Onde exatamente a demonstração quebraria se a vantagem fosse
+        medida sob uma política diferente daquela que gera as ações?
+        \item A garantia sobrevive se restringirmos $\polnovo$ a uma classe
+        parametrizada $\Pi_\theta$? Justifique.
+    \end{enumerate}
+
+    \item \textbf{Implementação:} Implemente PPO com GAE em um ambiente
+    clássico de controle contínuo.
+    \begin{enumerate}
+        \item Registre, ao longo do treino, a KL empírica entre $\polth$ e
+        $\pol_{\thk}$ ao fim de cada época interna. Ela cresce com $K$? Como?
+        \item Varie $\epsilon \in \{0{,}05;\ 0{,}2;\ 0{,}5\}$ mantendo o resto
+        fixo e compare as curvas de aprendizado e a fração de amostras
+        recortadas.
+        \item Varie $\lambda \in \{0;\ 0{,}95;\ 1\}$ e meça a variância
+        empírica de $\Ahat$ por lote. O comportamento bate com a teoria do
+        GAE?
+        \item Remova o fator $(1-\mathrm{fim}_t)$ da varredura reversa e
+        descreva o que acontece.
+    \end{enumerate}
+\end{enumerate}
+
+\end{document}

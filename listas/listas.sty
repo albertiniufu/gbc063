@@ -1,0 +1,119 @@
+% listas.sty --- estilo visual das listas de exercícios do GBC063
+%
+% Uso:
+%   \documentclass[11pt, a4paper]{article}
+%   \usepackage{listas}
+%
+% Compilar com XeLaTeX (fontspec), em duas passadas.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{listas}[2026/12/03 Estilo das listas de exercicios GBC063]
+
+% ---------- Página e tipografia --------------------------------------
+\RequirePackage[a4paper, margin=2.2cm]{geometry}
+\RequirePackage{fontspec}
+\RequirePackage[portuguese, english, bidi=default, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{portuguese}
+\babelprovide[import, onchar=ids fonts]{english}
+
+% Mesma família das aulas: Fira Sans, com TeX Gyre Heros como reserva.
+\IfFontExistsTF{Fira Sans}%
+  {\babelfont{rm}[Scale=0.96]{Fira Sans}}%
+  {\babelfont{rm}[Scale=0.96]{TeX Gyre Heros}}
+
+% Fonte monoespaçada para trechos de código (mesma do tema).
+\IfFontExistsTF{FiraMono-Regular.otf}%
+  {\setmonofont{FiraMono-Regular.otf}[Scale=0.88,
+     BoldFont=FiraMono-Bold.otf,
+     ItalicFont=FiraMono-Oblique.otf,
+     BoldItalicFont=FiraMono-BoldOblique.otf]}%
+  {\setmonofont{Latin Modern Mono}[Scale=0.92]}
+
+% ---------- Matemática, tabelas e links ------------------------------
+\RequirePackage{amsmath, amssymb}
+\RequirePackage{mathtools}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage[colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black]{hyperref}
+
+% ---------- Paleta institucional -------------------------------------
+\definecolor{ufuazul}{RGB}{15, 41, 74}
+\definecolor{subazul}{RGB}{30, 58, 138}
+\definecolor{cinzafundo}{RGB}{248, 250, 252}
+
+% ---------- Notação matemática dos handouts --------------------------
+% As mesmas macros usadas nos handouts do curso, para transcrever os
+% exercícios propostos sem reescrever as fórmulas.
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\gS}{\mathcal{S}}
+\newcommand{\gA}{\mathcal{A}}
+\newcommand{\pol}{\pi}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\tran}[2]{P(#1\mid #2)}
+\newcommand{\rec}{R}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\newcommand{\norminf}[1]{\norm{#1}_{\infty}}
+\newcommand{\Qhat}{\widehat{Q}}
+\newcommand{\Vhat}{\widehat{V}}
+\newcommand{\wv}{\mathbf{w}}
+\newcommand{\wtar}{\mathbf{w}^{-}}
+\newcommand{\xv}{\mathbf{x}}
+\newcommand{\thv}{\theta}
+\newcommand{\polth}{\pol_{\thv}}
+\newcommand{\gth}{\nabla_{\thv}}
+\newcommand{\Ahat}{\hat{A}}
+\newcommand{\Adv}{A}
+\newcommand{\Advpi}{A^{\pol}}
+\newcommand{\Vpi}{V^{\pol}}
+\newcommand{\Qpi}{Q^{\pol}}
+\newcommand{\Lsub}[1]{\mathcal{L}_{#1}}
+\DeclareMathOperator{\clipop}{clip}
+\newcommand{\KLd}[2]{D_{\mathrm{KL}}\!\left(#1\,\|\,#2\right)}
+\newcommand{\polnovo}{\pol'}
+\newcommand{\Lclip}{\mathcal{L}^{\mathrm{CLIP}}}
+\newcommand{\thk}{\thv_k}
+
+% ---------- Código ---------------------------------------------------
+\RequirePackage{listings}
+\lstdefinestyle{listas}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{subazul}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{green!40!black},
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{gray!40},
+  backgroundcolor=\color{cinzafundo},
+  xleftmargin=1em,
+  xrightmargin=1em,
+  aboveskip=8pt,
+  belowskip=8pt,
+}
+\lstset{style=listas}
+
+% ---------- Listas e espaçamento -------------------------------------
+\setlist[enumerate,1]{label=\alph*), leftmargin=1.5em, itemsep=4pt}
+\setlist[enumerate,2]{label=\arabic*., leftmargin=1.5em, itemsep=3pt}
+\setlist[itemize]{label=-, leftmargin=1.5em, itemsep=3pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+% Evita Overfull em parágrafos justificados sem quebrar o espaçamento normal.
+\setlength{\emergencystretch}{2em}
+
+% ---------- Cabeçalho institucional ----------------------------------
+% \cabecalholista{<título da lista>}{<linha de autoria>}
+\newcommand{\cabecalholista}[2]{%
+  {\color{ufuazul}\small\textbf{UNIVERSIDADE FEDERAL DE UBERLÂNDIA (UFU) $\cdot$ FACULDADE DE COMPUTAÇÃO}}\\[2pt]
+  {\LARGE\textbf{#1}}\\[4pt]
+  #2\par
+  {\color{ufuazul}\hrule height 1.5pt}%
+  \vspace{12pt}%
+}

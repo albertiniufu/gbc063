@@ -1,0 +1,192 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage{listas}
+
+\begin{document}
+
+\cabecalholista{Lista de Exercícios 1}{Prof. Marcelo Keese Albertini}
+
+Esta lista cobre a Aula 1: os quatro ingredientes da aprendizagem por reforço,
+a propriedade de Markov, processos de recompensa de Markov, retorno descontado
+e a equação de Bellman. Os cálculos pedem apenas aritmética; registre as contas.
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Os quatro ingredientes:} Para cada cenário, diga quais dos
+    quatro ingredientes (otimização, consequências adiadas, exploração,
+    generalização) estão presentes e justifique.
+    \begin{enumerate}
+        \item Um classificador de spam treinado com mensagens já rotuladas.
+        \item A escolha entre dois layouts de página para maximizar cliques,
+        sem conhecer a taxa de cliques de nenhum dos dois.
+        \item Um robô que aprende a andar em terrenos que nunca viu.
+        \item O planejamento de uma rota com mapa e condições de trânsito
+        totalmente conhecidos.
+    \end{enumerate}
+
+    \item \textbf{Exploração e generalização:} Explique a diferença entre os
+    dois conceitos. Dê um exemplo em que aumentar a exploração piora o
+    desempenho e outro em que aumentar a generalização piora.
+
+    \item \textbf{Recompensa especificada e recompensa pretendida:} Um robô de
+    entregas recebe $+1$ por segundo economizado e $-10$ por colisão. Descreva
+    um comportamento que maximiza essa recompensa sem ser o comportamento
+    desejado e proponha duas alterações na função de recompensa.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Markov ou não:} Diga se cada representação de estado é
+    markoviana e justifique.
+    \begin{enumerate}
+        \item O estoque atual de uma loja, com demandas diárias independentes.
+        \item O estoque atual mais os pedidos já feitos e ainda não entregues.
+        \item O preço de fechamento de ontem de uma ação, usado para prever o
+        preço de hoje.
+        \item A posição e a velocidade de uma bola sujeita a atrito.
+    \end{enumerate}
+
+    \item \textbf{História e estado:} Mostre que a representação
+    $s_t = h_t$ é sempre markoviana. Explique por que ela não resolve o
+    problema prático e proponha, para um jogo de cartas, um estado menor que
+    ainda seja uma estatística suficiente.
+
+    \item \textbf{POMDP e estado de crença:} Um robô localiza-se com um sensor
+    ruidoso: a observação não satisfaz a propriedade de Markov. Defina o estado
+    de crença $b_t(s) = \Prob(s_t = s \mid h_t)$ e explique por que a crença,
+    e não a observação, restaura a propriedade.
+
+    \item \textbf{Taxonomia de problemas:} Classifique os sistemas abaixo
+    quanto a (i) observabilidade total ou parcial, (ii) dinâmica determinística
+    ou estocástica e (iii) problema de \emph{bandit} ou sequencial.
+    \begin{enumerate}
+        \item Uma máquina caça-níqueis com dez alavancas.
+        \item Um gridworld totalmente observável, com ações determinísticas.
+        \item Uma partida de pôquer.
+        \item Um jogo de Atari observado por um único quadro.
+    \end{enumerate}
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Matriz de transição:} Considere o processo de recompensa de
+    Markov com estados $s_1, s_2, s_3$, transições
+    \[
+        P = \begin{pmatrix}
+            0{,}5 & 0{,}5 & 0 \\
+            0{,}2 & 0   & 0{,}8 \\
+            0   & 0   & 1
+        \end{pmatrix},
+        \qquad
+        r = \begin{pmatrix} 0 \\ 1 \\ 2 \end{pmatrix},
+        \qquad \gamma = 0{,}9.
+    \]
+    Escreva as equações de Bellman para $V(s_1)$, $V(s_2)$ e $V(s_3)$,
+    indique qual estado é absorvente e explique o papel da recompensa
+    $r(s_2) = 1$.
+
+    \item \textbf{Valor por sistema linear:} Resolva o sistema do item
+    anterior e obtenha $V(s_1)$, $V(s_2)$ e $V(s_3)$. Verifique a solução
+    fazendo uma única aplicação do operador de Bellman.
+
+    \item \textbf{Retorno de uma trajetória:} Ainda no mesmo processo, uma
+    trajetória visita $s_1, s_2, s_1, s_2, s_3$, recebendo as recompensas
+    $0, 1, 0, 1, 2$ nessa ordem. Calcule $G_0$ com $\gamma = 0{,}9$ e com
+    $\gamma = 0{,}5$. Compare os valores com $V(s_1)$ e explique por que o
+    retorno de uma trajetória não é, em geral, igual ao valor esperado.
+
+    \item \textbf{Transições em dois passos:} Usando a matriz $P$ acima,
+    calcule $\Prob(s_{t+2} = s_3 \mid s_t = s_1)$ e
+    $\Prob(s_{t+2} = s_1 \mid s_t = s_1)$. Mostre o cálculo.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Bellman para dois estados:} Um MRP tem estados $A$ e $B$,
+    recompensas $r(A) = 1$ e $r(B) = 0$, transições
+    \[
+        P = \begin{pmatrix} 0{,}4 & 0{,}6 \\ 0{,}2 & 0{,}8 \end{pmatrix},
+        \qquad \gamma = 0{,}8.
+    \]
+    Escreva e resolva as duas equações de Bellman. Quanto vale $V(A) - V(B)$
+    e por que a diferença é positiva?
+
+    \item \textbf{Iteração de Bellman:} Para o mesmo MRP, parta de
+    $V_0(A) = V_0(B) = 0$ e calcule $V_1$, $V_2$ e $V_3$ com a atualização
+    de Bellman. Preencha uma tabela com os valores e com o erro
+    $\lVert V_k - V \rVert_\infty$. A razão entre erros sucessivos se aproxima
+    de qual valor? Relacione com $\gamma$.
+
+    \item \textbf{Solução analítica:} Deduza
+    $V = (I - \gamma P)^{-1} r$ a partir de $V = r + \gamma P V$. Calcule a
+    matriz $I - \gamma P$ para o MRP do item anterior, verifique que ela é
+    invertível e compare o custo $O(N^3)$ com o custo da iteração.
+
+    \item \textbf{Horizonte infinito e $\gamma = 1$:} Explique por que
+    $(I - \gamma P)$ deixa de ser invertível quando $\gamma = 1$ em uma
+    cadeia com estados recorrentes. Dê um exemplo de recompensas em que o
+    retorno infinito diverge e outro em que ele permanece finito.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Sequência de recompensas:} Uma trajetória recebe
+    $r_t = 2$ para $t = 0, 1, 2, 3, 4$ e nada depois. Calcule $G_0$ com
+    $\gamma = 1$, $\gamma = 0{,}9$, $\gamma = 0{,}5$ e $\gamma = 0$.
+    Escreva a expressão de $G_0$ para horizonte infinito e discuta o efeito de
+    cada desconto.
+
+    \item \textbf{Truncamento do horizonte:} Em uma tarefa com recompensa
+    $1$ a cada passo e $\gamma = 0{,}9$, o retorno de horizonte $H$ é
+    $G_H = \sum_{t=0}^{H-1} \gamma^t$. Encontre o menor $H$ para o qual
+    $G_H \ge 9{,}9$ e compare com o retorno infinito. Que relação há entre
+    esse erro e a taxa de contração $\gamma$?
+
+    \item \textbf{Desconto como modelagem:} Um agente pode escolher entre
+    receber $+10$ daqui a $10$ passos ou $+1$ no próximo passo. Sem
+    recompensas intermediárias, para que valores de $\gamma$ a primeira opção
+    é preferível? Interprete o resultado: o desconto está representando
+    impaciência ou apenas normalizando escalas?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\noindent\textit{Exercícios propostos no handout da Aula 1.}
+
+\begin{enumerate}
+    \item \textbf{Caso míope:} Mostre que, com $\gamma = 0$, a iteração
+    converge em um único passo e $V(s) = r(s)$ para todo $s$.
+
+    \item \textbf{Propagação:} Sem calcular tudo, argumente quantas iterações
+    são necessárias para que $V_k(s_4) > 0$ no exemplo do \emph{Mars Rover}
+    do handout. Generalize: qual é a relação entre o número de iterações e a
+    distância até a fonte de recompensa mais próxima?
+
+    \item \textbf{Onde fica o mínimo:} Com $\gamma = 0{,}5$, a solução exata
+    do \emph{Mars Rover} é
+    \[
+        V = (1{,}53;\ 0{,}37;\ 0{,}13;\ 0{,}22;\ 0{,}85;\ 3{,}59;\ 15{,}31).
+    \]
+    Em qual estado está o menor valor nesse caso? E com $\gamma = 0{,}9$?
+    Explique por que o mínimo se desloca.
+
+    \item \textbf{Custos:} Para que valores de $N$ e do número de iterações
+    $K$ a solução iterativa é mais barata que a analítica? Escreva a condição
+    em função de $N$ e $K$.
+
+    \item \textbf{Modelagem:} Modele como processo de decisão um sistema de
+    recomendação de vídeos que recebe $+1$ por clique. Defina estado, ação e
+    recompensa; depois aponte qual comportamento indesejado essa recompensa
+    pode induzir e proponha uma alternativa.
+
+    \item \textbf{Markov ou não:} Para cada caso, diga se a representação é de
+    Markov e justifique: (a) o tabuleiro de xadrez atual mais o jogador da vez;
+    (b) um único quadro de um jogo de Atari com objetos em movimento; (c) os
+    quatro últimos quadros do mesmo jogo.
+\end{enumerate}
+
+\end{document}

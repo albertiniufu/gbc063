@@ -1,0 +1,150 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage{listas}
+
+\begin{document}
+
+\cabecalholista{Lista de Exercícios 3}{Prof. Marcelo Keese Albertini}
+
+Esta lista cobre a Aula 3: avaliação de política sem modelo por Monte Carlo,
+por diferença temporal TD(0) e por equivalência de certeza, além da avaliação
+em lote e das condições de convergência.
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Retornos de uma trajetória:} Considere a trajetória do
+    \emph{Mars Rover} abaixo, com $\gamma = 0{,}8$ e recompensa $+1$ apenas em
+    $s_1$:
+    \[
+        (s_3, a_1, 0,\; s_2, a_1, 0,\; s_2, a_1, 0,\; s_1, a_1, 1,\; \text{fim}).
+    \]
+    Calcule $G_t$ para cada passo visitado e as estimativas de Monte Carlo de
+    primeira visita para $V(s_1)$, $V(s_2)$ e $V(s_3)$.
+
+    \item \textbf{Toda visita:} Repita o item anterior com Monte Carlo de toda
+    visita. Por que $V(s_2)$ muda e $V(s_1)$ e $V(s_3)$ não mudam?
+
+    \item \textbf{Média incremental:} Mostre que a atualização
+    $V \leftarrow V + \alpha(G - V)$ com $\alpha = 1/N$ reproduz exatamente a
+    média das $N$ amostras. Aplique a regra às amostras $G = 2$, $G = 4$ e
+    $G = 6$, nesta ordem, e confira o resultado contra a média aritmética.
+
+    \item \textbf{Limites do Monte Carlo:} Explique por que o Monte Carlo
+    exige tarefas episódicas e qual é o efeito de truncar episódios longos.
+    Por que a variância do estimador cresce com o comprimento do episódio?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Atualizações TD(0):} Use a trajetória do primeiro exercício,
+    com $\gamma = 0{,}9$, $\alpha = 0{,}5$ e valores iniciais
+    $V(s_1) = V(s_2) = V(s_3) = 0{,}5$. A recompensa é $0$ em todas as
+    transições, exceto a última, que vale $1$ ao entrar em $s_1$ e encerra o
+    episódio. Execute as atualizações TD(0) na ordem da trajetória e mostre
+    $V(s_1)$, $V(s_2)$ e $V(s_3)$ ao final.
+
+    \item \textbf{Erro TD:} Para cada transição do item anterior, calcule
+    $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ antes da atualização. Qual
+    atualização tem o maior erro e por quê?
+
+    \item \textbf{Bootstrapping:} Explique a diferença entre o alvo do Monte
+    Carlo e o alvo do TD(0). Por que o TD(0) é viésado no início do
+    treinamento, mas tem variância menor? O que acontece com esse viés quando
+    a tabela já contém os valores corretos?
+
+    \item \textbf{Taxa de aprendizado:} O que acontece com o TD(0) se
+    $\alpha = 1$ em um MDP com mais de um sucessor possível? E se o MDP for
+    determinístico? Justifique em termos do alvo e do erro.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Modelo empírico:} A partir da trajetória do primeiro
+    exercício, estime $\hat{P}(s' \mid s, a_1)$ e $\hat{r}(s, a_1)$ por
+    contagens de máxima verossimilhança. Considere que $s_1$ é terminal e que
+    cada transição observada conta uma vez.
+
+    \item \textbf{Planejamento no modelo:} Com o modelo empírico do item
+    anterior e $\gamma = 0{,}8$, resolva as equações de Bellman no modelo
+    estimado e obtenha $V(s_1)$, $V(s_2)$ e $V(s_3)$. Compare com as
+    estimativas de Monte Carlo da primeira seção.
+
+    \item \textbf{Eficiência em dados:} Explique por que a equivalência de
+    certeza extrai mais informação de poucas transições do que TD(0) e
+    Monte Carlo. Qual é o preço computacional dessa eficiência?
+
+    \item \textbf{Dados fora da política:} Suponha que as transições tenham
+    sido geradas por uma política de comportamento diferente da política
+    avaliada. Por que a equivalência de certeza pode lidar com esse conjunto
+    diretamente, enquanto o TD(0) na forma vista em aula não pode?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Exemplo A--B:} Considere dois estados, $\gamma = 1$ e oito
+    episódios: $(A,0,B,0)$ uma vez; $(B,1)$ seis vezes; $(B,0)$ uma vez.
+    Calcule as estimativas de Monte Carlo e de TD(0) em lote para $V(B)$ e
+    $V(A)$.
+
+    \item \textbf{Por que as respostas diferem:} Explique por que o Monte Carlo
+    atribui $V(A) = 0$ e o TD(0) em lote atribui $V(A) = 0{,}75$. Que hipótese
+    cada método está fazendo sobre a estrutura do processo?
+
+    \item \textbf{Convergência em lote:} Descreva o que o Monte Carlo em lote
+    minimiza e qual é o ponto fixo do TD(0) em lote. Por que o TD(0) converge
+    para o valor da política no MDP de máxima verossimilhança?
+
+    \item \textbf{Quando o MC é a escolha certa:} Dê um exemplo de conjunto de
+    dados em que as estimativas de MC e TD divergem e em que a resposta do MC
+    é a mais defensável. Relacione com a hipótese de Markov.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Verificação numérica:} No mesmo exemplo, use as fórmulas de
+    equivalência de certeza $V(s_2) = \gamma/(2-\gamma)$ e
+    $V(s_3) = \gamma^2/(2-\gamma)$ para $\gamma = 0{,}5$. Confira os valores
+    resolvendo diretamente as equações de Bellman no modelo empírico.
+
+    \item \textbf{Robbins--Monro:} Verifique quais sequências de taxas de
+    aprendizado satisfazem as duas condições de Robbins--Monro:
+    (a) $\alpha_n = 1/n$; (b) $\alpha_n = 1/n^2$; (c) $\alpha_n = 0{,}1$;
+    (d) $\alpha_n = 1/\sqrt{n}$. Para cada uma, diga se garante convergência
+    e por quê.
+
+    \item \textbf{Viés, variância e EQM:} Defina viés, variância e erro
+    quadrático médio de um estimador. Para um estimador com viés $1$ e
+    variância $4$, calcule o EQM. Um estimador não viesado é sempre
+    consistente? Justifique.
+
+    \item \textbf{Consistência:} Dê um exemplo de estimador não viesado que
+    não é consistente e um exemplo de estimador viesado que é consistente.
+    Explique o papel do número de amostras em cada caso.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\noindent\textit{Exercícios propostos no handout da Aula 3.}
+
+\begin{enumerate}
+    \item Por que o Monte Carlo de toda visita é viesado, se ele também é uma
+    média de retornos?
+
+    \item O que acontece com o TD(0) se $\alpha = 1$ e o estado tem mais de um
+    sucessor possível? E se o MDP for determinístico?
+
+    \item Em que situação você preferiria o Monte Carlo \emph{mesmo
+    conhecendo} o modelo verdadeiro?
+
+    \item No exemplo A--B, qual das duas respostas para $V(A)$ você defenderia
+    se soubesse que o estado \emph{não} é markoviano?
+
+    \item Por que a equivalência de certeza serve para avaliação
+    \emph{off-policy} e o TD(0), na forma vista aqui, não?
+\end{enumerate}
+
+\end{document}

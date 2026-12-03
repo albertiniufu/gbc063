@@ -1,0 +1,206 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage{listas}
+
+\begin{document}
+
+\cabecalholista{Lista de Exercícios 5}{Prof. Marcelo Keese Albertini}
+
+Esta lista cobre a Aula 5: políticas parametrizadas, o objetivo $V(\theta)$,
+a razão de verossimilhança, a função escore, o estimador REINFORCE, linhas de
+base e a passagem para ator--crítico e vantagens de $n$ passos.
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Softmax numérica:} Considere um estado com três ações e
+    \emph{logits} $z = (1,\ 2,\ 0)$. Calcule as probabilidades da política
+    softmax, confira que somam $1$ e obtenha as log-probabilidades. Em seguida,
+    escreva o vetor escore $\nabla_{\theta}\log \pol(a_2 \mid s)$ para a ação
+    $a_2$.
+
+    \item \textbf{Por que parametrizar:} Dê três razões para representar a
+    política diretamente por $\polth(a\mid s)$ em vez de extraí-la de
+    $\argmax_a \Qhat(s,a)$. Para cada razão, dê um exemplo de domínio em que
+    ela é decisiva.
+
+    \item \textbf{Estados sinônimos:} No corredor de cinco casas, as casas 2 e
+    4 produzem exatamente o mesmo vetor de atributos. Explique por que a
+    melhor política representável nessa classe é estocástica, com
+    probabilidade $0{,}5$ para Leste e $0{,}5$ para Oeste nas casas cinzas.
+    Isso contradiz o teorema de que todo MDP finito admite uma política
+    determinística ótima? Justifique.
+
+    \item \textbf{Ações contínuas:} Explique por que extrair a ação gulosa de
+    $\Qhat(s,a)$ é caro quando o espaço de ações é contínuo. Descreva como uma
+    política gaussiana resolve o problema e qual é o papel do desvio padrão
+    $\sigma$ no compromisso entre exploração e precisão.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Razão de verossimilhança:} Para uma trajetória de dois
+    passos, escreva $P(\tau;\theta)$ e mostre que
+    \[
+        \nabla_{\theta}\log P(\tau;\theta)
+        = \nabla_{\theta}\log \polth(a_0\mid s_0)
+        + \nabla_{\theta}\log \polth(a_1\mid s_1).
+    \]
+    Explique exatamente por que os termos da dinâmica e da distribuição
+    inicial desaparecem.
+
+    \item \textbf{REINFORCE numérico:} Considere um estado com duas ações,
+    política softmax tabular com $\theta = (0,0)$ em todos os estados e
+    $\gamma = 0{,}9$. A trajetória observada é
+    \[
+        (s_1, a_1, 0,\; s_2, a_2, 1,\; \text{fim}).
+    \]
+    Calcule $G_0$ e $G_1$, os escores nos dois passos e o estimador
+    $\hat g = \sum_t G_t \nabla_\theta \log \polth(a_t\mid s_t)$. Que ação é
+    favorecida ao final?
+
+    \item \textbf{Média zero do escore:} Mostre que
+    $\E_{a\sim\polth(\cdot\mid s)}[\nabla_\theta\log\polth(a\mid s)] = 0$.
+    Por que essa identidade é a peça central da demonstração de que uma linha
+    de base não introduz viés?
+
+    \item \textbf{On-policy:} Por que o estimador REINFORCE é on-policy?
+    Se você quisesse reutilizar trajetórias coletadas por uma política antiga,
+    que fator precisaria introduzir e por quê? O que acontece com esse fator
+    em trajetórias longas?
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Bandido softmax:} Em um único estado, há três ações e
+    recompensas $r = (3,\ 0,\ 1)$. Com $\theta = (0,0,0)$ e política softmax
+    tabular, calcule as probabilidades, $\E[r]$ e o gradiente
+    $\partial \E[r]/\partial \theta_a$ para cada ação. Qual componente é
+    positiva e por quê?
+
+    \item \textbf{Escore com atributos:} Três ações têm atributos
+    $\phi(a_1) = (1,0)$, $\phi(a_2) = (0,1)$ e $\phi(a_3) = (1,1)$, com pesos
+    $\theta = (1,1)$ e política
+    $\polth(a) \propto e^{\theta^{\top}\phi(a)}$. Calcule as probabilidades e
+    o escore $\nabla_\theta\log\polth(a_3)$. Interprete o resultado como
+    ``atributo observado menos atributo esperado''.
+
+    \item \textbf{Política gaussiana:} A média de uma política gaussiana é
+    $\mu_\theta(s) = \phi(s)^{\top}\theta$, com
+    $\phi(s) = (1,\ 4)$ e $\theta = (0{,}5,\ 0{,}25)$. Calcule o escore para
+    a ação $a = 3$ com $\sigma = 1$ e com $\sigma = 0{,}5$. Por que o fator
+    $1/\sigma^2$ torna o treinamento instável quando a política fica quase
+    determinística?
+
+    \item \textbf{Teorema do gradiente de política:} Enuncie o teorema
+    $\nabla_\theta J(\theta) = \E_{\polth}[\nabla_\theta\log\polth(a\mid s)\,
+    Q^{\polth}(s,a)]$. Explique o papel de cada fator e por que a derivada da
+    distribuição de estados visitados não aparece no resultado.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Estrutura temporal:} Para uma trajetória de três passos,
+    escreva o estimador que usa o retorno completo em todos os passos e o
+    estimador que usa $G_t$ em cada passo $t$. Mostre quais termos o segundo
+    remove e explique por que a esperança deles é zero.
+
+    \item \textbf{Linha de base:} Demonstre que, para qualquer $b(s)$ que não
+    depende da ação, o estimador
+    \[
+        \hat g = \frac{1}{m}\sum_{i,t}
+        \nabla_\theta\log\polth(a_t\mid s_t)\bigl(G_t - b(s_t)\bigr)
+    \]
+    continua não enviesado. Em que passo da demonstração a hipótese de que
+    $b$ não depende de $a$ é usada?
+
+    \item \textbf{Linha de base constante ótima:} Em um bandido de duas ações
+    com $\pol = (0{,}5,\ 0{,}5)$, o escore vale $+0{,}5$ para $a_1$ e
+    $-0{,}5$ para $a_2$. Com retornos $G_1 = 100$ e $G_2 = 101$, calcule a
+    variância do estimador sem linha de base. Mostre que a linha de base
+    $b = (G_1+G_2)/2$ zera a variância nesse caso e explique por que isso não
+    acontece em problemas com mais ações ou estados.
+
+    \item \textbf{Ator--crítico e $n$ passos:} Escreva os estimadores de
+    vantagem $\Ahat^{(1)}_t$, $\Ahat^{(n)}_t$ e $\Ahat^{(\infty)}_t$.
+    Classifique-os quanto a viés e variância e explique por que
+    $\Ahat^{(1)}_t$ é o erro TD da Aula 4.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\begin{enumerate}
+    \item \textbf{Laço do REINFORCE:} Escreva em PyTorch o laço de um episódio
+    do REINFORCE com linha de base: colete $\log \polth(a_t\mid s_t)$ e as
+    recompensas, calcule os retornos $G_t$, monte a perda
+    $-\sum_t \log \polth(a_t\mid s_t)\,(G_t - b)$ e atualize os parâmetros.
+    Indique onde entram \texttt{zero\_grad()}, \texttt{backward()} e
+    \texttt{step()}.
+
+    \item \textbf{Colapso de entropia:} O que é o colapso de entropia e por
+    que ele faz o gradiente desaparecer? Como um bônus de entropia no objetivo
+    corrige o problema?
+
+    \item \textbf{Tamanho do passo:} Por que um passo grande demais é
+    especialmente destrutivo em gradiente de política, se comparado a
+    aprendizado supervisionado? Relacione com a motivação de TRPO e PPO.
+
+    \item \textbf{Recompensas esparsas:} Se nenhuma trajetória do lote recebe
+    recompensa, o que acontece com o estimador do gradiente? Proponha duas
+    estratégias para contornar o problema sem alterar o algoritmo de base.
+\end{enumerate}
+
+% ==============================================================================
+\section{\color{subazul} Exercício}
+\noindent\textit{Exercícios propostos no handout da Aula 5.}
+
+\begin{enumerate}
+    \item \textbf{Escore da softmax tabular:} Considere um único estado e três
+    ações, com política softmax tabular
+    $\pol(a) = e^{\thv_a}/\sum_{a'} e^{\thv_{a'}}$.
+    \begin{enumerate}
+        \item Mostre que
+        $\partial \log\pol(a)/\partial\thv_k = \mathbf{1}\{k=a\} - \pol(k)$.
+        \item Conclua a expressão para $\partial\E[r]/\partial\thv_a$.
+        \item Com $r = (1,\,2,\,0)$ e $\thv = (0,0,0)$, calcule o gradiente
+        esperado. Qual componente é positiva?
+    \end{enumerate}
+
+    \item \textbf{O deslocamento de recompensa:} Seja um bandido de duas ações
+    com política fixa $\pol = (0{,}5,\ 0{,}5)$, recompensas $r_1, r_2$ e um
+    deslocamento constante $c$ somado às duas.
+    \begin{enumerate}
+        \item Mostre que o gradiente verdadeiro em $\thv_1$ vale
+        $\tfrac14(r_1-r_2)$, independentemente de $c$.
+        \item Calcule a variância do estimador de uma amostra
+        $\hat g = (r_a+c)\bigl(\mathbf{1}\{a=1\}-\tfrac12\bigr)$ e mostre que
+        ela cresce como $c^2$.
+        \item Repita com a linha de base $b = \E[r]+c$ e verifique que a
+        variância deixa de depender de $c$.
+    \end{enumerate}
+
+    \item \textbf{Onde a demonstração quebra:} Refaça a demonstração da
+    linha de base com uma ``linha de base'' $b(s_t,a_t)$ que depende também
+    da ação. Identifique exatamente qual passo deixa de valer e mostre que,
+    se $b = \Qpi$, o estimador tem esperança zero.
+
+    \item \textbf{Estrutura temporal:} Explique, sem contas, por que
+    $\E\bigl[r_{t'}\,\gth\log\polth(a_t\mid s_t)\bigr] = 0$ quando $t > t'$.
+    Em seguida, escreva a versão com desconto do estimador temporal.
+
+    \item \textbf{Implementação:} Implemente REINFORCE para o corredor da
+    Aula 5 (custo $-1$ por passo, início uniforme nas casas $\{1,2,4,5\}$,
+    episódio truncado em 120 passos).
+    \begin{enumerate}
+        \item Verifique que $\pol(\text{Leste}\mid\text{casa cinza})$ converge
+        para aproximadamente $0{,}5$.
+        \item Compare o número médio de passos por episódio com o de um
+        Q-learning $\epsilon$-guloso sobre a mesma observação.
+        \item Ligue e desligue a linha de base (média dos retornos do lote) e
+        compare a variabilidade da curva de aprendizado.
+    \end{enumerate}
+\end{enumerate}
+
+\end{document}
