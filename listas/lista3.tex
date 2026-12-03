@@ -53,9 +53,12 @@ em lote e das condições de convergência.
     treinamento, mas tem variância menor? O que acontece com esse viés quando
     a tabela já contém os valores corretos?
 
-    \item \textbf{Taxa de aprendizado:} O que acontece com o TD(0) se
-    $\alpha = 1$ em um MDP com mais de um sucessor possível? E se o MDP for
-    determinístico? Justifique em termos do alvo e do erro.
+    \item \textbf{Média exponencial:} Em um problema em que o alvo do TD(0) é
+    uma constante $c$ (por exemplo, um único estado com recompensa fixa), a
+    atualização é $V \leftarrow V + \alpha(c - V)$. Mostre que o erro
+    $\abs{V - c}$ é multiplicado por $1-\alpha$ a cada passo. Partindo de
+    $V_0 = 0$ e $c = 8$, com $\alpha = 0{,}5$, quantos passos são necessários
+    para que o erro fique abaixo de $0{,}1$?
 \end{enumerate}
 
 % ==============================================================================
